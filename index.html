@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Магазин машин - Обгон машин</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom, #2c3e50, #1a1a2e);
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 65vh;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        #road {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #2c3e50;
+            overflow: hidden;
+        }
+        
+        .road-line {
+            position: absolute;
+            left: 33.33%;
+            width: 4px;
+            height: 40px;
+            background: #fff;
+            opacity: 0.8;
+        }
+        
+        .road-line:nth-child(2) {
+            left: 66.66%;
+        }
+        
+        #moving-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: roadMove 2s linear infinite;
+        }
+        
+        @keyframes roadMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(40px); }
+        }
+        
+        .car {
+            position: absolute;
+            transition: left 0.2s ease;
+            border-radius: 5px 5px 2px 2px;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        #player-car {
+            width: 15%;
+            height: 12%;
+            bottom: 10%;
+            left: 42.5%;
+            z-index: 100;
+            background: #e74c3c;
+            border: 2px solid #c0392b;
+        }
+        
+        .player-car-details {
+            position: absolute;
+            background: #1c1c1c;
+        }
+        
+        .player-windshield {
+            top: 20%;
+            left: 10%;
+            width: 80%;
+            height: 20%;
+            background: #3498db !important;
+            border-radius: 2px;
+        }
+        
+        .player-window {
+            top: 20%;
+            width: 15%;
+            height: 30%;
+            background: #3498db;
+        }
+        
+        .player-window-left {
+            left: 5%;
+            border-radius: 2px 0 0 2px;
+        }
+        
+        .player-window-right {
+            right: 5%;
+            border-radius: 0 2px 2px 0;
+        }
+        
+        .player-headlight {
+            width: 5%;
+            height: 8%;
+            background: #f1c40f;
+            border-radius: 1px;
+        }
+        
+        .player-headlight-front {
+            bottom: -4%;
+        }
+        
+        .player-headlight-left {
+            left: 15%;
+        }
+        
+        .player-headlight-right {
+            right: 15%;
+        }
+        
+        .obstacle-car {
+            width: 15%;
+            height: 12%;
+        }
+        
+        .obstacle-details {
+            position: absolute;
+            background: #1c1c1c;
+        }
+        
+        .obstacle-windshield {
+            top: 20%;
+            left: 10%;
+            width: 80%;
+            height: 20%;
+            background: #3498db !important;
+            border-radius: 2px;
+        }
+        
+        .obstacle-window {
+            top: 20%;
+            width: 15%;
+            height: 30%;
+            background: #3498db;
+        }
+        
+        .obstacle-window-left {
+            left: 5%;
+            border-radius: 2px 0 0 2px;
+        }
+        
+        .obstacle-window-right {
+            right: 5%;
+            border-radius: 0 2px 2px 0;
+        }
+        
+        .obstacle-headlight {
+            width: 5%;
+            height: 8%;
+            background: #f1c40f;
+            border-radius: 1px;
+        }
+        
+        .obstacle-headlight-front {
+            bottom: -4%;
+        }
+        
+        .obstacle-headlight-back {
+            top: -4%;
+        }
+        
+        .obstacle-headlight-left {
+            left: 15%;
+        }
+        
+        .obstacle-headlight-right {
+            right: 15%;
+        }
+        
+        #score {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            z-index: 200;
+        }
+        
+        #nuts-count {
+            position: absolute;
+            top: 45px;
+            left: 15px;
+            color: #f1c40f;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            z-index: 200;
+        }
+        
+        #speed-display {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            z-index: 200;
+        }
+        
+        #shop-button {
+            position: absolute;
+            top: 45px;
+            right: 15px;
+            background: #f1c40f;
+            color: #2c3e50;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            font-size: 16px;
+            font-weight: bold;
+            z-index: 200;
+            cursor: pointer;
+        }
+        
+        #controls {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+        }
+        
+        .control-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            font-size: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .control-btn:active {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(0.95);
+        }
+        
+        #game-over, #start-screen, #shop-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 300;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        #start-screen {
+            display: flex;
+        }
+        
+        #game-over, #shop-screen {
+            display: none;
+        }
+        
+        .shop-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #f1c40f;
+        }
+        
+        .color-options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+        
+        .color-option {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        }
+        
+        .color-option.selected {
+            box-shadow: 0 0 0 3px #f1c40f;
+        }
+        
+        .color-price {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 2px 5px;
+            border-radius: 10px;
+            margin-top: 5px;
+        }
+        
+        button {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:active {
+            background: #c0392b;
+            transform: scale(0.98);
+        }
+        
+        .close-button {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        
+        p {
+            font-size: 16px;
+            line-height: 1.5;
+            max-width: 90%;
+        }
+        
+        .instructions {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #ccc;
+        }
+        
+        @media (max-height: 700px) {
+            #game-container {
+                height: 60vh;
+            }
+            
+            .control-btn {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .color-option {
+                width: 60px;
+                height: 60px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            #game-container {
+                height: 55vh;
+            }
+            
+            h2 {
+                font-size: 24px;
+            }
+            
+            button {
+                padding: 10px 20px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="road">
+            <div id="moving-lines">
+                <div class="road-line"></div>
+                <div class="road-line"></div>
+            </div>
+        </div>
+        <div id="score">Счёт: 0</div>
+        <div id="nuts-count">Гайки: 0</div>
+        <div id="speed-display">Скорость: 60 км/ч</div>
+        <button id="shop-button">МАГАЗИН</button>
+        <div id="player-car" class="car">
+            <div class="player-car-details player-windshield"></div>
+            <div class="player-car-details player-window player-window-left"></div>
+            <div class="player-car-details player-window player-window-right"></div>
+            <div class="player-car-details player-headlight player-headlight-front player-headlight-left"></div>
+            <div class="player-car-details player-headlight player-headlight-front player-headlight-right"></div>
+        </div>
+        
+        <div id="start-screen">
+            <h2>Реалистичный обгон</h2>
+            <p>Управляйте своей машиной, обгоняйте другие автомобили</p>
+            <p>Зарабатывайте гайки и покупайте новые цвета в магазине!</p>
+            <p class="instructions">Избегайте столкновений с другими машинами</p>
+            <button id="start-button">Начать игру</button>
+        </div>
+        
+        <div id="game-over">
+            <h2>Игра окончена!</h2>
+            <p>Ваш счёт: <span id="final-score">0</span></p>
+            <p>Макс. скорость: <span id="max-speed">0</span> км/ч</p>
+            <p>Заработано гаек: <span id="earned-nuts">0</span></p>
+            <button id="restart-button">Играть снова</button>
+        </div>
+        
+        <div id="shop-screen">
+            <div class="close-button" id="close-shop">×</div>
+            <div class="shop-title">МАГАЗИН ЦВЕТОВ</div>
+            <p>Ваши гайки: <span id="shop-nuts">0</span></p>
+            <div class="color-options" id="color-options">
+                <!-- Colors will be added dynamically -->
+            </div>
+            <button id="buy-button">КУПИТЬ</button>
+        </div>
+    </div>
+    
+    <div id="controls">
+        <div class="control-btn" id="left-btn">←</div>
+        <div class="control-btn" id="right-btn">→</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const gameContainer = document.getElementById('game-container');
+            const road = document.getElementById('road');
+            const playerCar = document.getElementById('player-car');
+            const scoreDisplay = document.getElementById('score');
+            const nutsDisplay = document.getElementById('nuts-count');
+            const speedDisplay = document.getElementById('speed-display');
+            const shopButton = document.getElementById('shop-button');
+            const startScreen = document.getElementById('start-screen');
+            const gameOverScreen = document.getElementById('game-over');
+            const shopScreen = document.getElementById('shop-screen');
+            const startButton = document.getElementById('start-button');
+            const restartButton = document.getElementById('restart-button');
+            const closeShopButton = document.getElementById('close-shop');
+            const buyButton = document.getElementById('buy-button');
+            const finalScoreDisplay = document.getElementById('final-score');
+            const maxSpeedDisplay = document.getElementById('max-speed');
+            const earnedNutsDisplay = document.getElementById('earned-nuts');
+            const shopNutsDisplay = document.getElementById('shop-nuts');
+            const colorOptionsContainer = document.getElementById('color-options');
+            const leftBtn = document.getElementById('left-btn');
+            const rightBtn = document.getElementById('right-btn');
+            
+            let gameActive = false;
+            let score = 0;
+            let nuts = 0;
+            let earnedNuts = 0;
+            let maxSpeed = 0;
+            let playerLane = 1;
+            let obstacleCars = [];
+            let baseGameSpeed = 2;
+            let currentGameSpeed = 2;
+            let gameLoop;
+            let spawnInterval;
+            let speedIncreaseInterval;
+            let lastSpawnTime = 0;
+            let spawnRate = 1500;
+            let minSpawnRate = 600;
+            let carColors = ['#3498db', '#2ecc71', '#e67e22', '#9b59b6', '#f1c40f', '#1abc9c', '#d35400'];
+            let carModels = ['sedan', 'suv', 'sports', 'hatchback', 'minivan'];
+            
+            // Цвета для магазина
+            const availableColors = [
+                { name: 'Фиолетовый', value: '#9b59b6', price: 150 },
+                { name: 'Жёлтый', value: '#f1c40f', price: 150 },
+                { name: 'Чёрный', value: '#34495e', price: 150 },
+                { name: 'Лаймовый', value: '#00ff00', price: 150 },
+                { name: 'Белый', value: '#ecf0f1', price: 150 },
+                { name: 'Синий', value: '#3498db', price: 150 },
+                { name: 'Оранжевый', value: '#e67e22', price: 150 },
+                { name: 'Красный', value: '#e74c3c', price: 150 },
+                { name: 'Золотой', value: '#ffd700', price: 1000 },
+                { name: 'Голубой', value: '#00ffff', price: 150 }
+            ];
+            
+            let purchasedColors = ['#e74c3c']; // Изначально доступен красный цвет
+            let selectedColor = '#e74c3c';
+            
+            const lanePositions = [22.5, 42.5, 62.5];
+            
+            // Создаем линии дорожной разметки
+            function createRoadLines() {
+                const linesContainer = document.getElementById('moving-lines');
+                linesContainer.innerHTML = '';
+                
+                for (let i = 0; i < 20; i++) {
+                    const line1 = document.createElement('div');
+                    line1.className = 'road-line';
+                    line1.style.left = '33.33%';
+                    line1.style.top = (i * 40) + 'px';
+                    
+                    const line2 = document.createElement('div');
+                    line2.className = 'road-line';
+                    line2.style.left = '66.66%';
+                    line2.style.top = (i * 40) + 'px';
+                    
+                    linesContainer.appendChild(line1);
+                    linesContainer.appendChild(line2);
+                }
+            }
+            
+            // Инициализация магазина
+            function initShop() {
+                colorOptionsContainer.innerHTML = '';
+                
+                availableColors.forEach(color => {
+                    const colorOption = document.createElement('div');
+                    colorOption.className = 'color-option';
+                    colorOption.style.background = color.value;
+                    colorOption.dataset.color = color.value;
+                    colorOption.dataset.price = color.price;
+                    
+                    const colorName = document.createElement('div');
+                    colorName.textContent = color.name;
+                    
+                    const colorPrice = document.createElement('div');
+                    colorPrice.className = 'color-price';
+                    colorPrice.textContent = `${color.price} гаек`;
+                    
+                    colorOption.appendChild(colorName);
+                    colorOption.appendChild(colorPrice);
+                    
+                    // Проверяем, куплен ли цвет
+                    if (purchasedColors.includes(color.value)) {
+                        colorPrice.textContent = 'Куплено';
+                        if (color.value === selectedColor) {
+                            colorOption.classList.add('selected');
+                        }
+                    }
+                    
+                    colorOption.addEventListener('click', () => {
+                        if (purchasedColors.includes(color.value)) {
+                            // Выбор уже купленного цвета
+                            document.querySelectorAll('.color-option.selected').forEach(el => {
+                                el.classList.remove('selected');
+                            });
+                            colorOption.classList.add('selected');
+                            selectedColor = color.value;
+                            updatePlayerColor();
+                        } else {
+                            // Выбор цвета для покупки
+                            document.querySelectorAll('.color-option.selected').forEach(el => {
+                                el.classList.remove('selected');
+                            });
+                            colorOption.classList.add('selected');
+                            selectedColor = color.value;
+                        }
+                    });
+                    
+                    colorOptionsContainer.appendChild(colorOption);
+                });
+                
+                shopNutsDisplay.textContent = nuts;
+            }
+            
+            // Обновление цвета машины игрока
+            function updatePlayerColor() {
+                playerCar.style.background = selectedColor;
+                playerCar.style.borderColor = shadeColor(selectedColor, -20);
+            }
+            
+            // Покупка выбранного цвета
+            function buySelectedColor() {
+                const selectedOption = document.querySelector('.color-option.selected');
+                if (!selectedOption) return;
+       
